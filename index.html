@@ -1219,7 +1219,7 @@ function showCalTip(el,k,list){
   const sec=(cls,title,rows)=>{ if(!rows.length) return; out.push(mk('div','h '+cls,title)); rows.forEach(([t,a])=>{ const r=mk('div','r'); r.append(mk('span','t',t)); if(a) r.append(mk('span','a '+cls,a)); out.push(r); }); };
   sec('red','Em atraso', g.late.map(({i,n})=>[i.text,'há '+dLateTxt(n)]));
   sec('blue','Criadas neste dia · pendentes', g.fresh.map(i=>[i.text,'']));
-  sec('green','Concluídas neste dia', g.done.map(x=>{ const it=(S.daily.items||[]).find(y=>y.id===x.id); return [it?it.text:x.t,'✓']; }));
+  sec('green','Concluídas neste dia', g.done.slice().sort((a,b)=>(a.at||0)-(b.at||0)).map(x=>{ const it=(S.daily.items||[]).find(y=>y.id===x.id); const at=x.at>1?new Date(x.at):null; return [it?it.text:x.t, at?'✓ '+pad(at.getHours())+':'+pad(at.getMinutes()):'✓']; }));
   tp.replaceChildren(...out);
   tp.classList.add('on');
   const r=el.getBoundingClientRect(), w=tp.offsetWidth, h=tp.offsetHeight;
@@ -1286,7 +1286,10 @@ function dailyNormalize(){
 dailyNormalize();
 function dailyCheck(ms){
   const b=lastReset(ms); let ch=dailyNormalize();
-  S.daily.items.forEach(i=>{ if(i.done && (i.doneAt||0)<b){ i.lastDone=(i.doneAt>1 ? i.doneAt : b-1); i.done=false; i.doneAt=0; i.since=b; ch=true; } });
+  // no horário do reset, as CONCLUÍDAS saem da lista e ficam só no histórico do calendário; as pendentes continuam
+  const keep=[];
+  S.daily.items.forEach(i=>{ if(i.done && (i.doneAt||0)<b){ dArchive(i, i.doneAt>1 ? i.doneAt : b-1); ch=true; } else keep.push(i); });
+  if(keep.length!==S.daily.items.length) S.daily.items=keep;
   if(ch){ save(); renderDaily(); renderKpi(); }
 }
 // quando a daily foi criada: o próprio id guarda o horário (base 36)
@@ -1301,21 +1304,22 @@ function dailyMarks(){
     const n=dLateDays(i,now);
     if(n>0) get(ymd(new Date(dPendSince(i)))).late.push({i,n});
     else if(!i.done) get(ymd(new Date(dCreated(i)))).fresh.push(i);
-    if(i.done && i.doneAt){ const k=ymd(new Date(i.doneAt)), g=get(k); if(!g.done.some(x=>x.id===i.id)) g.done.push({id:i.id,t:i.text}); }
+    if(i.done && i.doneAt){ const k=ymd(new Date(i.doneAt)), g=get(k); if(!g.done.some(x=>x.id===i.id)) g.done.push({id:i.id,t:i.text,at:i.doneAt}); }
   });
   const log=(S.daily.log||{});
   Object.keys(log).forEach(k=>{ const g=get(k); (log[k]||[]).forEach(x=>{ if(!g.done.some(y=>y.id===x.id)) g.done.push(x); }); });
   Object.keys(m).forEach(k=>{ const g=m[k]; if(!g.late.length && !g.fresh.length && !g.done.length) delete m[k]; });
   return m;
 }
-function dLog(i,add){   // histórico de conclusões (para o verde nos dias anteriores)
+function dLogPrune(){ const lim=new Date(); lim.setDate(lim.getDate()-400); const lk=ymd(lim); Object.keys(S.daily.log||{}).forEach(x=>{ if(x<lk) delete S.daily.log[x]; }); }
+function dLog(i,add){   // histórico de conclusões (verde no calendário, com o horário)
   if(!S.daily.log) S.daily.log={};
-  const k=ymd(new Date()), L=S.daily.log[k]||(S.daily.log[k]=[]);
-  const ix=L.findIndex(x=>x.id===i.id);
-  if(add){ if(ix<0) L.push({id:i.id,t:i.text}); } else if(ix>=0){ L.splice(ix,1); if(!L.length) delete S.daily.log[k]; }
-  const lim=new Date(); lim.setDate(lim.getDate()-90); const lk=ymd(lim);
-  Object.keys(S.daily.log).forEach(x=>{ if(x<lk) delete S.daily.log[x]; });
+  Object.keys(S.daily.log).forEach(k=>{ const L=S.daily.log[k], ix=L.findIndex(x=>x.id===i.id); if(ix>=0){ L.splice(ix,1); if(!L.length) delete S.daily.log[k]; } });
+  if(add){ const at=i.doneAt||Date.now(), k=ymd(new Date(at)); (S.daily.log[k]=S.daily.log[k]||[]).push({id:i.id,t:i.text,at}); }
+  dLogPrune();
 }
+function dArchive(i,at){ if(!S.daily.log) S.daily.log={}; Object.keys(S.daily.log).forEach(k=>{ const L=S.daily.log[k], ix=L.findIndex(x=>x.id===i.id); if(ix>=0){ L.splice(ix,1); if(!L.length) delete S.daily.log[k]; } });
+  const k=ymd(new Date(at)); (S.daily.log[k]=S.daily.log[k]||[]).push({id:i.id,t:i.text,at}); dLogPrune(); }
 function dailyLateByDate(){ const m={}, now=Date.now(); (S.daily.items||[]).forEach(i=>{ const n=dLateDays(i,now); if(n>0){ const k=ymd(new Date(dPendSince(i))); (m[k]=m[k]||[]).push({i,n}); } }); return m; }
 function dDate(ms){ if(!ms || !isFinite(ms)) return 'antes'; const d=new Date(ms), t=new Date(); const y=new Date(t); y.setDate(t.getDate()-1);
   return ymd(d)===ymd(t) ? 'hoje' : ymd(d)===ymd(y) ? 'ontem' : pad(d.getDate())+'/'+pad(d.getMonth()+1); }
@@ -1334,7 +1338,7 @@ function renderDaily(){
     if(i.done && i.doneAt>1){ const dd=new Date(i.doneAt), td=ymd(dd)===ymd(new Date()); const t=mk('span','tag ok','✓ '+(td?'':pad(dd.getDate())+'/'+pad(dd.getMonth()+1)+' ')+pad(dd.getHours())+':'+pad(dd.getMinutes())); t.title='Concluída em '+dd.toLocaleString('pt-BR'); r.append(t); }
     const late=dLateDays(i); if(late){ const t=mk('span','tag late','atrasada há '+dLateTxt(late)); t.title='Pendente desde '+new Date(dPendSince(i)).toLocaleDateString('pt-BR')+' · adicionada em '+new Date(dCreated(i)).toLocaleDateString('pt-BR'); r.append(t); }
     r.append(del); return r;
-  }):[mk('div','empty-note','Tarefas que se repetem todo dia. No horário do reset, as feitas voltam a ficar pendentes.')]));
+  }):[mk('div','empty-note','Tarefas do dia. As pendentes ficam aqui até você concluir; no horário do reset, as concluídas saem da lista e vão para o histórico do calendário.')]));
   renderKpi(); if(typeof renderCal==='function') renderCal();
 }
 function addDaily(){ const t=$('dText').value.trim(); if(!t) return; S.daily.items.push({id:uid(),text:t,done:false,doneAt:0,since:Date.now(),created:Date.now()}); $('dText').value=''; save(); renderDaily(); }
