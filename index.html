@@ -147,6 +147,32 @@ textarea.tin{width:100%;min-height:96px;resize:vertical;font-size:15px}
 .tout{min-height:76px;margin-top:9px;background:var(--input);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:8px 11px;font-size:15px;white-space:pre-wrap;word-wrap:break-word;max-height:160px;overflow-y:auto}
 .tout.empty{color:var(--muted);font-style:italic}
 .status{margin-left:auto;font-size:12px;color:var(--muted)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{display:flex;flex-direction:column;gap:7px;min-width:0}
+.ph{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.ph .fl{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:0 7px;font-size:12px;font-weight:500}
+.ph .ar{color:var(--accent)} .ph .ar.c2{color:var(--cyan)}
+.ph .st{margin-left:auto;font-weight:400;font-size:11.5px;color:var(--muted)}
+.pane textarea.tin{min-height:78px}
+.pane .tout{margin-top:0;min-height:60px}
+.tout.c2{border-left-color:var(--cyan)}
+.acts{display:flex;gap:5px}
+.acts button{flex:1;padding:3px 0;font-size:12px}
+.gsrc{font-size:10.5px;color:var(--muted);border:1px solid var(--line2);border-radius:4px;padding:0 4px;margin-left:5px}
+.dw{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dw .w{font-family:var(--serif);font-size:24px;color:var(--title)}
+.dw .t{color:var(--link);font-size:15px;cursor:pointer}
+.dmean{margin-top:6px;display:grid;grid-template-columns:84px minmax(0,1fr);gap:3px 10px;font-size:13px}
+.dmean .pos{color:var(--muted);font-style:italic}
+.dmean .alt span{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:0 8px;margin:0 4px 4px 0;cursor:pointer}
+.dmean .alt span:first-child{border-color:var(--accent)}
+.dex{margin-top:6px;border-left:2px solid var(--violet);padding:2px 10px;font-size:13px;color:var(--muted)}
+.dex b{color:var(--fg);font-weight:500}
+.dex .en{color:var(--fg)}
+.dchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;padding-top:8px;border-top:1px dotted var(--line);flex:none}
+.dchips button{border-radius:12px;padding:0 9px;font-size:12px}
+.dchips button.on{border-color:var(--accent);background:var(--onbg)}
+@media (max-width:540px){.duo{grid-template-columns:1fr}}
 
 /* Tabelas */
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -720,43 +746,39 @@ html[data-theme="wk"] .card::after{content:"";position:absolute;right:10px;botto
   <!-- Coluna 1 -->
   <div class="col">
     <div class="card" id="tradutor" data-m="tr">
-      <h2>Tradutor <span class="sp cap">Ctrl+Enter traduz · Alt+S inverte</span></h2>
-      <div class="langbar">
-        <div class="lang" id="srcLang">Inglês</div>
-        <button id="swap" title="Inverter (Alt+S)">⇄</button>
-        <div class="lang" id="dstLang">Português</div>
+      <h2>Tradutor <span class="sp cap">Enter traduz · Shift+Enter quebra linha</span></h2>
+      <div class="duo">
+        <div class="pane">
+          <div class="ph"><span class="fl">EN</span><span class="ar">→</span><span class="fl">PT</span><span class="st" id="ts1"></span></div>
+          <textarea class="tin" id="tin1" maxlength="4500" placeholder="Inglês... (Enter traduz)"></textarea>
+          <div class="acts"><button data-a="paste" data-i="1">Colar</button><button data-a="copy" data-i="1">Copiar</button><button data-a="clear" data-i="1">Limpar</button></div>
+          <div class="tout empty" id="tout1">A tradução aparece aqui.</div>
+        </div>
+        <div class="pane">
+          <div class="ph"><span class="fl">PT</span><span class="ar c2">→</span><span class="fl">EN</span><span class="st" id="ts2"></span></div>
+          <textarea class="tin" id="tin2" maxlength="4500" placeholder="Português... (Enter traduz)"></textarea>
+          <div class="acts"><button data-a="paste" data-i="2">Colar</button><button data-a="copy" data-i="2">Copiar</button><button data-a="clear" data-i="2">Limpar</button></div>
+          <div class="tout empty c2" id="tout2">The translation shows here.</div>
+        </div>
       </div>
-      <textarea class="tin" id="tin" maxlength="4500" placeholder="Digite ou cole o texto..."></textarea>
-      <div class="row" style="margin-top:8px">
-        <button class="pri" id="go">Traduzir</button>
-        <button id="tclear">Limpar</button>
-        <button id="tpaste">Colar</button>
-        <button id="tcopy">Copiar</button>
-        <button id="tfav" title="Salvar nas frases favoritas">★ Salvar</button>
-        <span class="status" id="tstatus"></span>
-      </div>
-      <div class="tout empty" id="tout">A tradução aparece aqui.</div>
     </div>
 
     <div class="card flex" id="glossario" data-m="tr">
-      <h2>Glossário de palavras frequentes
-        <span class="sp tabs"><button class="sm on" data-tab="en">EN→PT</button><button class="sm" data-tab="pt">PT→EN</button></span>
-      </h2>
+      <h2>Glossário <span class="cap" style="font-weight:400">inglês → português</span></h2>
       <div class="row" style="margin-bottom:6px;flex:none">
         <input class="grow" id="gsearch" placeholder="Buscar palavra...">
         <button class="sm" id="gclear">Zerar</button>
       </div>
       <div class="fill"><table>
-        <thead><tr><th>Palavra</th><th>Tradução</th><th class="r">Vezes</th><th></th></tr></thead>
+        <thead><tr><th>Inglês</th><th>Português</th><th class="r">Vezes</th><th></th></tr></thead>
         <tbody id="gbody"></tbody>
       </table></div>
     </div>
 
-    <div class="card flex" id="frases" data-m="tr">
-      <h2>Frases
-        <span class="sp tabs"><button class="sm on" data-ht="fav">★ Favoritas</button><button class="sm" data-ht="hist">Últimas</button><button class="sm" id="hclear">Limpar</button></span>
-      </h2>
-      <div class="fill" id="hlist"></div>
+    <div class="card flex" id="dicio" data-m="tr">
+      <h2>Dicionário</h2>
+      <div class="fill" id="dict"></div>
+      <div class="dchips" id="dchips"></div>
     </div>
   </div>
 
@@ -1002,7 +1024,7 @@ const hms = ms => { const s=Math.max(0,Math.floor(ms/1000)); return Math.floor(s
 
 // ---------- Estado ----------
 function def(){ return {
-  tr:{from:'en',to:'pt',freq:{en:{},pt:{}},dict:{en:{},pt:{}},hist:[],fav:[],day:'',n:0},
+  tr:{from:'en',to:'pt',freq:{en:{},pt:{}},dict:{en:{},pt:{}},hist:[],fav:[],recent:[],dw:'',day:'',n:0},
   notes:[], rem:[], alarms:[], snz:[],
   daily:{reset:0,items:[]},
   links:[{name:'YouTube',url:'https://www.youtube.com'},{name:'Discord',url:'https://discord.com/app'},{name:'Twitch',url:'https://www.twitch.tv'},{name:'Google Tradutor',url:'https://translate.google.com'}],
@@ -1122,7 +1144,7 @@ function renderKpi(){
   $('kDaily').textContent=done+'/'+tot;
   $('kDailyCap').textContent = !tot ? 'adicione suas tarefas diárias' : (done===tot ? 'tudo feito hoje' : (tot-done)+' faltando · reseta às '+pad(S.daily.reset)+'h');
   $('kTr').textContent = S.tr.day===today ? S.tr.n : 0;
-  const w=['en','pt'].reduce((s,l)=>s+Object.values(S.tr.freq[l]).filter(c=>c>=2).length,0);
+  const w=Object.values((S.tr.freq||{}).en||{}).filter(c=>c>=2).length;
   $('kTrCap').textContent = w+' palavra(s) no glossário · '+S.notes.length+' nota(s)';
 }
 
@@ -1132,83 +1154,106 @@ const STOP={
   en:new Set("the a an and or but if of to in on at by for with from as is are was were be been being am do does did have has had i you he she it we they me him her us them my your his its our their this that these those there here not no so too very just can will would should could than then what which who whom whose when where why how all any some more most such only own same also into out up down over under again once about off don't i'm it's im dont".split(' ')),
   pt:new Set("o a os as um uma uns umas e ou mas se de do da dos das em no na nos nas por pelo pela pelos pelas para pra com sem que é são foi era ser estar está estão eu tu ele ela nós vós eles elas me te lhe lhes meu minha teu tua seu sua nosso nossa isso isto aquilo esse essa este esta não sim muito mais menos já também como quando onde porque ao aos à às há tem ter vai vou".split(' '))
 };
-let gtab='en', htab='fav', lastPair=null;
+const DCACHE={};
 async function gtx(t,sl,tl){ const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl='+sl+'&tl='+tl+'&q='+encodeURIComponent(t)); if(!r.ok) throw 0; const d=await r.json(); return d[0].map(x=>x[0]).join(''); }
 async function mym(t,sl,tl){ const p=(sl==='pt'?'pt-BR':'en')+'|'+(tl==='pt'?'pt-BR':'en'); const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(t)+'&langpair='+p); const d=await r.json(); if(!d.responseData||!d.responseData.translatedText) throw 0; return d.responseData.translatedText; }
 async function translate(t,sl,tl){ try{ return await gtx(t,sl,tl); }catch(e){ return await mym(t,sl,tl); } }
 const tokens = t => (t.toLowerCase().match(/[a-zà-öø-ÿ']+/g)||[]).map(w=>w.replace(/^'+|'+$/g,'')).filter(w=>w.length>1);
+function trEnsure(){ const T=S.tr; T.freq=T.freq||{}; T.freq.en=T.freq.en||{}; T.dict=T.dict||{}; T.dict.en=T.dict.en||{}; if(!Array.isArray(T.recent)) T.recent=[]; if(!Array.isArray(T.hist)) T.hist=[]; }
 let filling=false;
 async function fillDict(){
   if(filling) return; filling=true;
-  for(const l of ['en','pt']){
-    const o=l==='en'?'pt':'en';
-    const miss=Object.entries(S.tr.freq[l]).filter(([w,c])=>c>=2&&!S.tr.dict[l][w]).sort((a,b)=>b[1]-a[1]).slice(0,6);
-    for(const [w] of miss){ try{ S.tr.dict[l][w]=(await translate(w,l,o)).toLowerCase(); renderGloss(); save(); }catch(e){} }
-  }
+  const miss=Object.entries(S.tr.freq.en).filter(([w,c])=>c>=2&&!S.tr.dict.en[w]).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  for(const [w] of miss){ try{ S.tr.dict.en[w]=(await translate(w,'en','pt')).toLowerCase(); renderGloss(); save(); }catch(e){} }
   filling=false;
 }
-function setLangs(){ $('srcLang').textContent=NAMES[S.tr.from]; $('dstLang').textContent=NAMES[S.tr.to]; }
-function showOut(t){ const o=$('tout'); o.classList.toggle('empty',!t); o.textContent=t||'A tradução aparece aqui.'; }
-async function runTr(){
-  const t=$('tin').value.trim(); if(!t) return;
-  $('tstatus').textContent='Traduzindo…'; $('go').disabled=true;
+function showOut(i,t){ const o=$('tout'+i); o.classList.toggle('empty',!t); o.textContent=t||(i===1?'A tradução aparece aqui.':'The translation shows here.'); }
+async function runTr(i){
+  const inp=$('tin'+i), t=inp.value.trim(); if(!t) return;
+  const sl=i===1?'en':'pt', tl=i===1?'pt':'en', st=$('ts'+i);
+  st.textContent='Traduzindo…';
   try{
-    const out=await translate(t,S.tr.from,S.tr.to);
-    showOut(out); $('tstatus').textContent=''; lastPair={s:t,t:out};
-    const f=S.tr.freq[S.tr.from], tk=tokens(t);
-    tk.forEach(w=>{ if(!STOP[S.tr.from].has(w)) f[w]=(f[w]||0)+1; });
-    if(tk.length===1 && !/\s/.test(t)) S.tr.dict[S.tr.from][tk[0]]=out.toLowerCase();
+    const out=await translate(t,sl,tl);
+    showOut(i,out); st.textContent='';
+    trEnsure();
+    const en=i===1?t:out, tk=tokens(en).filter(w=>!STOP.en.has(w));
+    tk.forEach(w=>{ S.tr.freq.en[w]=(S.tr.freq.en[w]||0)+1; });
+    const one=!/\s/.test(t.trim()) && !/\s/.test(out.trim());
+    if(one && tk.length===1) S.tr.dict.en[tk[0]]=(i===1?out:t).toLowerCase();
+    S.tr.recent=[...new Set([...tk,...S.tr.recent])].slice(0,14);
+    if(one && tk.length===1) S.tr.dw=tk[0]; else if(!S.tr.dw && tk.length) S.tr.dw=tk[0];
     S.tr.hist.unshift({s:t,t:out}); S.tr.hist=S.tr.hist.slice(0,30);
     const today=ymd(new Date()); if(S.tr.day!==today){ S.tr.day=today; S.tr.n=0; } S.tr.n++;
-    gtab=S.tr.from; markTab(); renderGloss(); renderHist(); renderKpi(); save(); fillDict();
-  }catch(e){ $('tstatus').textContent='Falha na conexão. Tente de novo.'; }
-  $('go').disabled=false;
+    renderGloss(); renderDict(); renderKpi(); save(); fillDict();
+  }catch(e){ st.textContent='Falha na conexão'; }
 }
-function swap(){ [S.tr.from,S.tr.to]=[S.tr.to,S.tr.from]; setLangs(); const o=$('tout'); if(!o.classList.contains('empty')){ const t=o.textContent; showOut($('tin').value); $('tin').value=t; } save(); }
-function markTab(){ document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===gtab)); }
 function renderGloss(){
-  const q=$('gsearch').value.trim().toLowerCase(), body=$('gbody');
-  const rows=Object.entries(S.tr.freq[gtab]).filter(([w,c])=>c>=2 && (!q||w.includes(q)||(S.tr.dict[gtab][w]||'').includes(q))).sort((a,b)=>b[1]-a[1]).slice(0,100);
-  if(!rows.length){ body.innerHTML='<tr><td colspan="4" class="empty-note">As palavras que se repetirem nas traduções aparecem aqui. Clique na tradução para copiar.</td></tr>'; return; }
+  trEnsure();
+  const q=$('gsearch').value.trim().toLowerCase(), body=$('gbody'), F=S.tr.freq.en, Dn=S.tr.dict.en;
+  const rows=Object.entries(F).filter(([w,c])=>c>=2 && (!q||w.includes(q)||(Dn[w]||'').includes(q))).sort((a,b)=>b[1]-a[1]).slice(0,100);
+  if(!rows.length){ body.innerHTML='<tr><td colspan="4" class="empty-note">As palavras em inglês que se repetirem nas traduções aparecem aqui. Clique na palavra para ver no dicionário e na tradução para copiar.</td></tr>'; return; }
   body.replaceChildren(...rows.map(([w,c])=>{
-    const tr=mk('tr'), tl=S.tr.dict[gtab][w]||'…';
-    tr.append(mk('td',null,w));
+    const tr=mk('tr'), tl=Dn[w]||'…';
+    const tw=mk('td','cp',w); tw.title='Ver no dicionário'; tw.onclick=()=>{ S.tr.dw=w; renderDict(); save(); }; tr.append(tw);
     const td=mk('td','cp',tl); td.title='Copiar'; td.onclick=()=>copy(tl); tr.append(td);
     tr.append(mk('td','r num',c));
-    const x=mk('td','r'); const b=mk('button','ghost','✕'); b.title='Remover'; b.onclick=()=>{ delete S.tr.freq[gtab][w]; delete S.tr.dict[gtab][w]; renderGloss(); renderKpi(); save(); }; x.append(b); tr.append(x);
+    const x=mk('td','r'); const b=mk('button','ghost','✕'); b.title='Remover'; b.onclick=()=>{ delete F[w]; delete Dn[w]; renderGloss(); renderKpi(); save(); }; x.append(b); tr.append(x);
     return tr;
   }));
 }
-function renderHist(){
-  document.querySelectorAll('[data-ht]').forEach(b=>b.classList.toggle('on',b.dataset.ht===htab));
-  const arr = htab==='fav' ? S.tr.fav : S.tr.hist, h=$('hlist');
-  if(!arr.length){ h.replaceChildren(mk('div','empty-note', htab==='fav'?'Traduza algo e clique em ★ Salvar para guardar frases que você usa sempre (chat do jogo, callouts…).':'Nada ainda.')); return; }
-  h.replaceChildren(...arr.map((x,i)=>{
-    const r=mk('div','hrow'), tx=mk('span','tx');
-    tx.append(document.createTextNode(x.s+'  →  ')); tx.append(mk('b',null,x.t));
-    tx.title=x.s+'\n→ '+x.t; tx.onclick=()=>{ $('tin').value=x.s; showOut(x.t); lastPair=x; };
-    const c=mk('button','sm','Copiar'); c.onclick=()=>copy(x.t);
-    const d=mk('button','ghost','✕'); d.onclick=()=>{ arr.splice(i,1); save(); renderHist(); };
-    r.append(tx,c,d); return r;
-  }));
+const plain=h=>{ const d=document.createElement('div'); d.innerHTML=String(h||'').replace(/<(?!\/?b>)[^>]*>/g,''); return d.textContent; };
+async function dlook(w){
+  if(DCACHE[w]) return DCACHE[w];
+  const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&hl=pt&dt=t&dt=bd&dt=ex&q='+encodeURIComponent(w));
+  if(!r.ok) throw 0; const d=await r.json();
+  const o={t:(d[0]||[]).map(x=>x&&x[0]||'').join(''), m:[], ex:''};
+  if(Array.isArray(d[1])) o.m=d[1].map(g=>[g[0], (g[1]||[]).slice(0,6)]).filter(g=>g[1].length).slice(0,4);
+  try{ const e=d[13]&&d[13][0]&&d[13][0][0]&&d[13][0][0][0]; if(e) o.ex=plain(e); }catch(e){}
+  if(o.ex){ try{ o.exT=await translate(o.ex,'en','pt'); }catch(e){} }
+  DCACHE[w]=o; return o;
 }
-$('go').onclick=runTr; $('swap').onclick=swap;
-$('tclear').onclick=()=>{ $('tin').value=''; showOut(''); lastPair=null; $('tin').focus(); };
-$('tpaste').onclick=async()=>{ try{ $('tin').value=await navigator.clipboard.readText(); }catch(e){ toast('Use Ctrl+V'); } };
-$('tcopy').onclick=()=>{ if(!$('tout').classList.contains('empty')) copy($('tout').textContent); };
-$('tfav').onclick=()=>{
-  if(!lastPair){ toast('Traduza algo primeiro'); return; }
-  if(S.tr.fav.some(f=>f.s===lastPair.s)){ toast('Já está nas favoritas'); return; }
-  S.tr.fav.unshift({s:lastPair.s,t:lastPair.t}); htab='fav'; save(); renderHist(); toast('Salva nas favoritas');
-};
-$('hclear').onclick=()=>{ if(htab==='fav' && S.tr.fav.length && !confirm('Apagar todas as favoritas?')) return; if(htab==='fav') S.tr.fav=[]; else S.tr.hist=[]; renderHist(); save(); };
-document.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>{ htab=b.dataset.ht; renderHist(); });
-$('gclear').onclick=()=>{ if(confirm('Zerar o glossário inteiro?')){ S.tr.freq={en:{},pt:{}}; S.tr.dict={en:{},pt:{}}; renderGloss(); renderKpi(); save(); } };
+let dreq=0;
+async function renderDict(){
+  trEnsure();
+  const box=$('dict'), ch=$('dchips'), w=S.tr.dw;
+  ch.replaceChildren(...S.tr.recent.map(x=>{ const b=mk('button',x===w?'on':null,x); b.onclick=()=>{ S.tr.dw=x; renderDict(); save(); }; return b; }));
+  ch.style.display=S.tr.recent.length?'':'none';
+  if(!w){ box.replaceChildren(mk('div','empty-note','Traduza uma palavra em inglês (ou clique numa palavra do glossário) para ver os significados, a classe gramatical e um exemplo de uso.')); return; }
+  const id=++dreq;
+  const head=mk('div','dw'); head.append(mk('span','w',w));
+  const tt=mk('span','t',S.tr.dict.en[w]||'…'); tt.title='Copiar'; tt.onclick=()=>copy(tt.textContent); head.append(tt);
+  box.replaceChildren(head, mk('div','cap','Buscando significados…'));
+  try{
+    const o=await dlook(w); if(id!==dreq) return;
+    if(o.t) tt.textContent=o.t.toLowerCase();
+    const parts=[head];
+    if(o.m.length){
+      const g=mk('div','dmean');
+      o.m.forEach(([pos,alts])=>{ g.append(mk('div','pos',pos||'—')); const a=mk('div','alt'); alts.forEach(x=>{ const sp=mk('span',null,x); sp.title='Copiar'; sp.onclick=()=>copy(x); a.append(sp); }); g.append(a); });
+      parts.push(g);
+    }
+    if(o.ex){
+      const ex=mk('div','dex'), en=mk('div','en');
+      const re=new RegExp('\\b('+w.replace(/[^a-z']/gi,'')+'\\w*)','i'); const m=o.ex.match(re);
+      if(m){ en.append(document.createTextNode(o.ex.slice(0,m.index)), mk('b',null,m[0]), document.createTextNode(o.ex.slice(m.index+m[0].length))); } else en.textContent=o.ex;
+      ex.append(en); if(o.exT) ex.append(mk('div',null,o.exT)); parts.push(ex);
+    }
+    if(parts.length===1) parts.push(mk('div','cap','Sem outros significados para essa palavra.'));
+    box.replaceChildren(...parts);
+  }catch(e){ if(id===dreq) box.replaceChildren(head, mk('div','cap','Não consegui buscar o dicionário agora.')); }
+}
+[1,2].forEach(i=>{
+  $('tin'+i).addEventListener('keydown',e=>{ if(e.key==='Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); runTr(i); } });
+});
+document.querySelectorAll('#tradutor .acts button').forEach(b=>b.onclick=async()=>{
+  const i=+b.dataset.i, a=b.dataset.a;
+  if(a==='clear'){ $('tin'+i).value=''; showOut(i,''); $('tin'+i).focus(); }
+  if(a==='copy'){ if(!$('tout'+i).classList.contains('empty')) copy($('tout'+i).textContent); }
+  if(a==='paste'){ try{ $('tin'+i).value=await navigator.clipboard.readText(); $('tin'+i).focus(); }catch(e){ toast('Use Ctrl+V'); } }
+});
+$('gclear').onclick=()=>{ if(confirm('Zerar o glossário inteiro?')){ S.tr.freq.en={}; S.tr.dict.en={}; S.tr.recent=[]; S.tr.dw=''; renderGloss(); renderDict(); renderKpi(); save(); } };
 $('gsearch').oninput=renderGloss;
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ gtab=b.dataset.tab; markTab(); renderGloss(); });
 document.addEventListener('keydown',e=>{
-  if(e.ctrlKey && e.key==='Enter' && document.activeElement===$('tin')){ e.preventDefault(); runTr(); }
-  if(e.altKey && (e.key==='s'||e.key==='S')){ e.preventDefault(); swap(); }
   if(e.key==='Escape' && cur) nextAlert();
 });
 
@@ -2009,7 +2054,7 @@ function syncPush(){
   Object.keys(SY.imgLast).forEach(id=>{ if(!seen[id]){ SY.db.doc(base+'/img/'+id).delete().catch(()=>{}); delete SY.imgLast[id]; } });
 }
 function rerenderAll(){
-  setLangs(); markTab(); renderGloss(); renderHist(); renderCal(); renderRem(); renderKpi(); renderDaily();
+  renderGloss(); renderDict(); renderCal(); renderRem(); renderKpi(); renderDaily();
   const ed=document.activeElement===$('nTitle')||document.activeElement===$('nBody');
   if(!ed){ if(curNote && noteById(curNote)) openNote(curNote); else if(S.notes.length) openNote(S.notes[0].id); else { curNote=null; $('nTitle').value=''; $('nBody').value=''; renderNotes(); } }
   else renderNotes();
@@ -2103,7 +2148,7 @@ $('impBtn').onclick=()=>$('imp').click();
 $('imp').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ try{ const s=JSON.parse(rd.result); if(!confirm('Substituir tudo pelos dados do backup?')) return; try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(_){} location.reload(); }catch(err){ toast('Arquivo inválido'); } }; rd.readAsText(f); e.target.value=''; };
 
 // ---------- Início ----------
-setLangs(); markTab(); renderGloss(); renderHist(); renderDays(); renderAlarms(); renderLinks(); renderGoals(); renderDaily(); drawT(); swDraw(); swLaps();
+renderGloss(); renderDict(); renderDays(); renderAlarms(); renderLinks(); renderGoals(); renderDaily(); drawT(); swDraw(); swLaps();
 if(S.notes.length) openNote(S.notes[0].id); else renderNotes();
 S.sess.seen=Date.now(); save();
 tick(); setInterval(tick,1000); fillDict();
